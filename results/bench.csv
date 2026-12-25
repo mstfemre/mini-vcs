@@ -1,0 +1,67 @@
+operation,size,median_ms,visited
+hash map put,1000,0.311427,
+hash map get,1000,0.092987,
+diff few changes,1000,0.400436,
+diff all different,1000,0.441331,
+merge3,1000,0.369904,
+isAncestor jump,1000,0.000100,20
+isAncestor plain walk,1000,0.001965,335
+commonAncestor linear,1000,0.000576,46
+commonAncestor merges,1000,0.192936,1005
+open repository,1000,2.273603,
+log,1000,0.383634,
+blame,1000,1.212682,
+checkout,1000,0.464390,
+undo + redo,1000,0.518238,
+add,1000,7.307713,
+status cold,1000,6.041772,
+status warm,1000,2.425135,
+state load,1000,1.119561,
+commit one file (flat),1000,2.414063,
+commit one file (nested),1000,0.937933,
+hash map put,10000,0.293900,
+hash map get,10000,0.111680,
+diff few changes,10000,0.614362,
+diff all different,10000,1.039330,
+merge3,10000,0.892179,
+isAncestor jump,10000,0.000072,26
+isAncestor plain walk,10000,0.025052,3335
+commonAncestor linear,10000,0.001569,62
+commonAncestor merges,10000,1.735475,10005
+open repository,10000,14.744063,
+log,10000,1.408593,
+blame,10000,4.167891,
+checkout,10000,0.647406,
+undo + redo,10000,0.413079,
+add,10000,58.376772,
+status cold,10000,62.794099,
+status warm,10000,27.608112,
+state load,10000,10.681322,
+commit one file (flat),10000,13.142913,
+commit one file (nested),10000,5.059481,
+hash map put,100000,3.958884,
+hash map get,100000,0.626718,
+diff few changes,100000,12.960408,
+diff all different,100000,8.673303,
+merge3,100000,9.086169,
+isAncestor jump,100000,0.000066,30
+isAncestor plain walk,100000,0.438298,33335
+commonAncestor linear,100000,0.000838,74
+commonAncestor merges,100000,15.492112,100005
+open repository,100000,177.199610,
+log,100000,27.948139,
+blame,100000,75.041814,
+checkout,100000,5.159307,
+undo + redo,100000,1.462595,
+add,100000,612.897374,
+status cold,100000,662.336264,
+status warm,100000,334.366540,
+state load,100000,115.091115,
+commit one file (flat),100000,141.124797,
+commit one file (nested),100000,64.246114,
+storage full copies bytes,100,104903850,
+storage objects.txt bytes,100,1901316,
+diff shuffled,1000,8.138877,
+diff shuffled,2000,32.552837,
+diff shuffled,4000,130.959105,
+diff shuffled,8000,538.133220,

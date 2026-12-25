@@ -1,0 +1,24 @@
+# The two content conflicts consume the choice and custom text lines below.
+init
+author "Conflict Author"
+write story.txt "opening\nshared line\nending\n"
+add story.txt
+commit -m "Base story"
+branch side
+checkout side
+write story.txt "side opening\nshared line\nside ending\n"
+add story.txt
+commit -m "Side version"
+checkout main
+write story.txt "main opening\nshared line\nmain ending\n"
+add story.txt
+commit -m "Main version"
+merge side
+3
+4
+combined ending
+.
+blame story.txt
+log --graph --oneline
+status
+verify

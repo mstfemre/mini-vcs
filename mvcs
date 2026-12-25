@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+if [ ! -f "$base/out/Main.class" ]; then
+    echo "error: compile first: javac -d out src/*.java" >&2
+    exit 1
+fi
+exec java -cp "$base/out" Main "$@"

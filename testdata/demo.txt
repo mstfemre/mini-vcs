@@ -1,0 +1,58 @@
+# Run in a new directory. The archive at the end can be loaded in another directory.
+help
+help load
+init
+author "Demo Author"
+shell
+author
+exit
+write "docs/guides/quick start.txt" "first draft\nshared line\nlast draft\n"
+write README "Mini VCS demo"
+status
+add .
+unstage README
+status
+add README
+commit -m "Initial draft"
+branch
+branch side HEAD
+checkout side
+write "docs/guides/quick start.txt" "first draft\nshared line\nside ending\n"
+add docs
+commit --author "Side Author" -m "Edit the ending"
+checkout main
+write "docs/guides/quick start.txt" "main opening\nshared line\nlast draft\n"
+diff HEAD -- "docs/guides/quick start.txt"
+add docs
+commit -m "Edit the opening"
+ancestor HEAD~1 side
+base main side
+diff main side -- docs
+merge side
+merge side
+history
+undo
+status
+redo
+blame "docs/guides/quick start.txt" HEAD
+log --all --graph --oneline
+log HEAD --author "Side Author" --since 2000-01-01 --until 9999-12-31 --file "docs/guides/quick start.txt" -n 1
+branch -d side
+checkout HEAD~1
+branch temporary
+checkout main
+branch -D temporary
+branch fast
+checkout fast
+write docs/guides/extra.txt "Extra page\n"
+add docs/guides/extra.txt
+commit -m "Add an extra page"
+checkout main
+merge fast --theirs
+branch -d fast
+diff
+diff HEAD~2 -- README
+status
+verify
+save "demo archive.mvcs"
+# In a separate directory, run: mvcs load "/path/to/demo archive.mvcs"

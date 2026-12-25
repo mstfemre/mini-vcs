@@ -1,0 +1,27 @@
+# Each command is rejected. The final help command shows that run continued.
+unknown-command
+init extra
+add
+unstage --bogus
+commit -m
+status extra
+log --since 2025-02-29
+checkout
+branch -d
+merge side --bogus
+diff a b c
+undo 0
+redo two
+blame
+ancestor HEAD
+base HEAD main extra
+history extra
+author one two
+verify --bogus
+save
+load one two
+shell extra
+run
+help unknown-command
+write file
+help save
