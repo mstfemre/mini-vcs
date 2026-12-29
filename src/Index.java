@@ -29,8 +29,8 @@ public final class Index {
     }
 
     public void put(IndexEntry entry) {
-        entries.put(entry.path, entry);
-        if (entry.stagedId != null || entry.stagedDelete) staged.put(entry.path, entry);
+        entries.put(entry.path, entry);  // all tracked files
+        if (entry.stagedId != null || entry.stagedDelete) staged.put(entry.path, entry);  // marked
         else staged.remove(entry.path);
     }
 
@@ -69,12 +69,12 @@ public final class Index {
         if (path == null) throw new VcsException("not a regular file: " + file);
         try {
             BasicFileAttributes before = attributes(path);
-            long mtime = nanos(before.lastModifiedTime().toInstant());
+            long mtime = nanos(before.lastModifiedTime().toInstant());  // used to skip unchanged files
             if (entry != null && entry.cachedId != null && entry.cachedSize == before.size()
                     && entry.cachedMtime == mtime && savedAtNanos >= Long.MIN_VALUE + CACHE_MARGIN
                     && mtime < savedAtNanos - CACHE_MARGIN) return entry.cachedId;
 
-            byte[] bytes = readTextFile(path, file);
+            byte[] bytes = readTextFile(path, file);  // otherwise read the file
             String id = ObjectStore.hash("blob", bytes, 0, bytes.length);
             if (entry != null) {
                 BasicFileAttributes after = attributes(path);
@@ -114,7 +114,7 @@ public final class Index {
         if (start != null) scan(start, files);
         String[] result = new String[files.size()];
         for (int i = 0; i < result.length; i++) result[i] = files.get(i);
-        Sorter.sort(result);
+        Sorter.sort(result);  // stable output order
         return result;
     }
 

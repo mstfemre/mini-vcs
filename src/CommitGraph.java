@@ -81,7 +81,7 @@ public final class CommitGraph {
 
     private static Commit firstParentAtDepth(Commit commit, int depth) {
         if (commit == null || depth < 0 || depth > commit.depth) return null;
-        while (commit.depth > depth) {
+        while (commit.depth > depth) {  // jump unless it passes the target
             lastVisited++;
             commit = commit.jump.depth >= depth ? commit.jump : commit.parents[0];
         }
@@ -94,15 +94,15 @@ public final class CommitGraph {
         if (a == null || b == null) return false;
         lastVisited = 1;
         if (a == b) return true;
-        if (a.generation >= b.generation) return false;
-        if (firstParentAtDepth(b, a.depth) == a) return true;
-        if (b.linear) return false;
+        if (a.generation >= b.generation) return false;  // an ancestor has a smaller generation
+        if (firstParentAtDepth(b, a.depth) == a) return true;  // fast path, O(log V)
+        if (b.linear) return false;  // no merges: the answer is final
 
         // Parents below the target generation cannot lead back to it.
-        Stack<Commit> todo = new Stack<>();
+        Stack<Commit> todo = new Stack<>();  // depth-first search for merged history
         HashMap<Commit> seen = new HashMap<>();
         todo.push(b);
-        seen.put(b.id, b);
+        seen.put(b.id, b);  // mark as visited
         while (!todo.isEmpty()) {
             Commit next = todo.pop();
             lastVisited++;
@@ -124,27 +124,27 @@ public final class CommitGraph {
             lastVisited = 1;
             return a;
         }
-        if (a.linear && b.linear) return linearCommonAncestor(a, b);
+        if (a.linear && b.linear) return linearCommonAncestor(a, b);  // no merges: O(log V)
 
         // Every child is popped before its parents, so both colours arrive before a parent is popped.
-        MaxHeap<Commit> todo = new MaxHeap<>(generationOrder());
+        MaxHeap<Commit> todo = new MaxHeap<>(generationOrder());  // largest generation first
         HashMap<Integer> colours = new HashMap<>();
         todo.add(a);
         todo.add(b);
-        colours.put(a.id, 1);
-        colours.put(b.id, 2);
+        colours.put(a.id, 1);  // 1 = reached from a
+        colours.put(b.id, 2);  // 2 = reached from b
         while (!todo.isEmpty()) {
             Commit next = todo.poll();
             lastVisited++;
             int colour = colours.get(next.id);
-            if (colour == 3) return next;
+            if (colour == 3) return next;  // 3 = reached from both sides
             for (Commit parent : next.parents) {
                 Integer old = colours.get(parent.id);
                 if (old == null) {
                     todo.add(parent);
-                    colours.put(parent.id, colour);
+                    colours.put(parent.id, colour);  // pass the mark to the parent
                 } else {
-                    colours.put(parent.id, old | colour);
+                    colours.put(parent.id, old | colour);  // combine the marks
                 }
             }
         }
@@ -164,15 +164,15 @@ public final class CommitGraph {
 
     // Equal-depth jumps span the same distance. If they meet, step back one parent.
     private static Commit linearCommonAncestor(Commit a, Commit b) {
-        if (a.depth > b.depth) a = firstParentAtDepth(a, b.depth);
+        if (a.depth > b.depth) a = firstParentAtDepth(a, b.depth);  // bring both to the same depth
         if (b.depth > a.depth) b = firstParentAtDepth(b, a.depth);
         while (a != b && a.depth > 0) {
             lastVisited += 2;
-            if (a.jump != b.jump) {
+            if (a.jump != b.jump) {  // still different: safe to jump
                 a = a.jump;
                 b = b.jump;
             } else {
-                a = a.parents[0];
+                a = a.parents[0];  // go back one parent
                 b = b.parents[0];
             }
         }

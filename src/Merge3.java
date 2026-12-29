@@ -16,8 +16,8 @@ public class Merge3 {
     }
 
     public static DynamicArray<MergeChunk> merge(String[] base, String[] ours, String[] theirs) {
-        DynamicArray<Change> ourChanges = changes(base, ours);
-        DynamicArray<Change> theirChanges = changes(base, theirs);
+        DynamicArray<Change> ourChanges = changes(base, ours);  // our diff against the base
+        DynamicArray<Change> theirChanges = changes(base, theirs);  // their diff against the base
         DynamicArray<MergeChunk> result = new DynamicArray<>();
         int ourIndex = 0;
         int theirIndex = 0;
@@ -26,7 +26,7 @@ public class Merge3 {
         // Grow each region until a base line separates it from the remaining changes.
         while (ourIndex < ourChanges.size() || theirIndex < theirChanges.size()) {
             int start = Math.min(nextStart(ourChanges, ourIndex), nextStart(theirChanges, theirIndex));
-            addStable(result, base, position, start);
+            addStable(result, base, position, start);  // unchanged lines before it
             int end = start;
             int ourFirst = ourIndex;
             int theirFirst = theirIndex;
@@ -39,18 +39,18 @@ public class Merge3 {
                 while (nextStart(theirChanges, theirIndex) <= end) {
                     end = Math.max(end, theirChanges.get(theirIndex++).baseEnd);
                 }
-            } while (end != previousEnd);
+            } while (end != previousEnd);  // until the region stops growing
 
-            if (ourFirst == ourIndex) {
+            if (ourFirst == ourIndex) {  // only they changed it
                 result.add(new MergeChunk(apply(base, theirs, start, end, theirChanges, theirFirst, theirIndex)));
-            } else if (theirFirst == theirIndex) {
+            } else if (theirFirst == theirIndex) {  // only we changed it
                 result.add(new MergeChunk(apply(base, ours, start, end, ourChanges, ourFirst, ourIndex)));
             } else {
                 String[] ourLines = apply(base, ours, start, end, ourChanges, ourFirst, ourIndex);
                 String[] theirLines = apply(base, theirs, start, end, theirChanges, theirFirst, theirIndex);
-                if (sameLines(ourLines, theirLines)) {
+                if (sameLines(ourLines, theirLines)) {  // both made the same change
                     result.add(new MergeChunk(ourLines));
-                } else {
+                } else {  // conflict: the user decides
                     result.add(new MergeChunk(slice(base, start, end), ourLines, theirLines));
                 }
             }
@@ -61,7 +61,7 @@ public class Merge3 {
     }
 
     private static DynamicArray<Change> changes(String[] base, String[] side) {
-        int[] matches = Diff.match(base, side);
+        int[] matches = Diff.match(base, side);  // reuses the diff algorithm
         DynamicArray<Change> changes = new DynamicArray<>();
         int baseStart = 0;
         int sideStart = 0;

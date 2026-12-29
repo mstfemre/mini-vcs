@@ -78,12 +78,12 @@ public final class ObjectStore {
     }
 
     public String put(String type, byte[] bytes) {
-        String id = hash(type, bytes, 0, bytes.length);
-        if (objects.containsKey(id)) {
-            get(id);
+        String id = hash(type, bytes, 0, bytes.length);  // the ID is the SHA-256 of the content
+        if (objects.containsKey(id)) {  // same content is stored only once
+            get(id);  // also checks the stored copy
         } else {
             objects.put(id, new StoredObject(type, bytes.clone(), 0, bytes.length, true));
-            pending.add(id);
+            pending.add(id);  // written to disk by flush
             if (type.equals("commit")) commits.add(id);
         }
         return id;
@@ -92,7 +92,7 @@ public final class ObjectStore {
     public StoredObject get(String id) {
         StoredObject object = id == null ? null : objects.get(id);
         if (object == null) throw new VcsException("unknown object " + id);
-        if (!verify(id, object)) {
+        if (!verify(id, object)) {  // detects altered content
             throw new VcsException("object " + id.substring(0, 8)
                     + " was altered: stored content does not match its identifier");
         }
@@ -166,7 +166,7 @@ public final class ObjectStore {
     }
 
     public int verifyAll() {
-        String[] ids = objects.keys();
+        String[] ids = objects.keys();  // every object is checked
         Sorter.sort(ids);
         StringBuilder bad = new StringBuilder();
         for (String id : ids) {
@@ -212,11 +212,11 @@ public final class ObjectStore {
             throw new VcsException("unknown object type " + type);
         }
         byte[] prefix = (type + " " + len + "\n").getBytes(StandardCharsets.US_ASCII);
-        return Sha256.hex(prefix, bytes, off, len);
+        return Sha256.hex(prefix, bytes, off, len);  // type, length and content are hashed
     }
 
     private static boolean verify(String id, StoredObject object) {
-        if (!object.verified) {
+        if (!object.verified) {  // hash again and compare with the ID
             object.verified = id.equals(hash(object.type, object.buf, object.off, object.len));
         }
         return object.verified;

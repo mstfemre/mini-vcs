@@ -15,13 +15,13 @@ public class Stack<T> {
     private int size;
 
     public void push(T value) {
-        top = new Node<>(value, top);
+        top = new Node<>(value, top);  // the new node points to the old top
         size++;
     }
 
     public T pop() {
         T value = peek();
-        top = top.next;
+        top = top.next;  // the node below becomes the top
         size--;
         return value;
     }

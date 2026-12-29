@@ -11,18 +11,18 @@ final class GraphPrinter {
     }
 
     void print(Commit commit, String[] details) {
-        if (position(lanes, commit) < 0) lanes.add(commit);
+        if (position(lanes, commit) < 0) lanes.add(commit);  // a new lane for a new tip
         int at = position(lanes, commit);
         if (details != null) {
             out.print(hidden);
             hidden.setLength(0);
-            out.println(rails(at) + " " + details[0]);
+            out.println(rails(at) + " " + details[0]);  // * marks this commit
         }
 
         DynamicArray<Commit> next = new DynamicArray<>();
         for (int i = 0; i < lanes.size(); i++) {
-            if (i != at) next.add(lanes.get(i));
-            else for (Commit parent : commit.parents) {
+            if (i != at) next.add(lanes.get(i));  // other lanes stay the same
+            else for (Commit parent : commit.parents) {  // parents take this lane
                 if (position(lanes, parent) < 0 && position(next, parent) < 0) next.add(parent);
             }
         }

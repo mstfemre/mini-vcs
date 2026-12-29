@@ -1,8 +1,8 @@
 // Keeps two persistent stacks so a command can propose history before saving it.
 public final class History {
     public static final int MAX_UNDO = 100;
-    final Node undo;
-    final Node redo;
+    final Node undo;  // top of the undo stack
+    final Node redo;  // top of the redo stack
 
     History(Node undo, Node redo) {
         this.undo = newest(undo, MAX_UNDO);
@@ -26,12 +26,12 @@ public final class History {
     }
 
     History record(Operation operation) {
-        return new History(new Node(operation, undo), null);
+        return new History(new Node(operation, undo), null);  // push to undo, clear redo
     }
 
-    History move(boolean forward) {
-        if (forward) return new History(new Node(redo.operation, undo), redo.next);
-        return new History(undo.next, new Node(undo.operation, redo));
+    History move(boolean forward) {  // take from one stack, push to the other
+        if (forward) return new History(new Node(redo.operation, undo), redo.next);  // redo
+        return new History(undo.next, new Node(undo.operation, redo));  // undo
     }
 
     private static Operation at(Node node, int fromTop) {
@@ -42,7 +42,7 @@ public final class History {
 
     // Copy the retained prefix so older nodes are no longer referenced.
     private static Node newest(Node stack, int limit) {
-        if (stack == null || stack.size <= limit) return stack;
+        if (stack == null || stack.size <= limit) return stack;  // under the limit
         Operation[] retained = new Operation[limit];
         for (int i = 0; i < limit; i++) {
             retained[i] = stack.operation;

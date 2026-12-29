@@ -23,17 +23,17 @@ public final class Commit {
 
         int maxGeneration = 0;
         for (Commit parent : parents) maxGeneration = Math.max(maxGeneration, parent.generation);
-        generation = maxGeneration + 1;
+        generation = maxGeneration + 1;  // always larger than every parent
         if (parents.length == 0) {
             depth = 0;
             jump = this;
             linear = true;
         } else {
             Commit first = parents[0];
-            depth = first.depth + 1;
-            linear = parents.length == 1 && first.linear;
+            depth = first.depth + 1;  // distance to the first commit
+            linear = parents.length == 1 && first.linear;  // no merge in its history
             jump = first.depth - first.jump.depth == first.jump.depth - first.jump.jump.depth
-                    ? first.jump.jump : first;
+                    ? first.jump.jump : first;  // longer jump, or just the parent
         }
     }
 

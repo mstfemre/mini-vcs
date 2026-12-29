@@ -26,8 +26,8 @@ final class MergePlan {
         for (int i = 0; i < theirChanges.size(); i++) {
             FileChange incoming = theirChanges.get(i);
             FileChange local = byPath.get(incoming.path);
-            if (local == null) result.add(incoming);
-            else if (!Operation.same(local.newId, incoming.newId)) {
+            if (local == null) result.add(incoming);  // only they changed the file
+            else if (!Operation.same(local.newId, incoming.newId)) {  // both changed it
                 String resolved = resolve(local, incoming.newId);
                 if (!Operation.same(local.newId, resolved)) {
                     result.add(new FileChange(local.path, local.newId, resolved));
@@ -61,7 +61,7 @@ final class MergePlan {
     }
 
     private String resolve(FileChange ours, String theirs) {
-        if (ours.newId == null || theirs == null) {
+        if (ours.newId == null || theirs == null) {  // one side deleted the file
             if (resolver == null) throw new VcsException("merge conflict at " + ours.path);
             int choice = resolver.resolveDelete(ours.path, ours.newId == null);
             if (choice == 1) return ours.newId;
@@ -73,7 +73,7 @@ final class MergePlan {
         for (int i = 0; i < chunks.size(); i++) {
             MergeChunk chunk = chunks.get(i);
             String[] selected = chunk.merged;
-            if (chunk.conflict) {
+            if (chunk.conflict) {  // ask the user
                 if (resolver == null) throw new VcsException("merge conflict at " + ours.path);
                 selected = resolver.resolveLines(ours.path, chunk);
                 if (selected == null) throw new VcsException("merge aborted at " + ours.path);

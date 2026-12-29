@@ -7,7 +7,7 @@ public class HashMap<V> {
         final String key;
         final int hash;
         V value;
-        Entry<V> next;
+        Entry<V> next;  // next node in the same bucket
 
         Entry(String key, int hash, V value, Entry<V> next) {
             this.key = key;
@@ -21,17 +21,17 @@ public class HashMap<V> {
     private int size;
 
     public void put(String key, V value) {
-        int hash = spread(key);
+        int hash = spread(key);  // hash of the key
         Entry<V> entry = find(key, hash);
         if (entry != null) {
-            entry.value = value;
+            entry.value = value;  // key exists: replace the value only
             return;
         }
-        if (size + 1 >= buckets.length - buckets.length / 4) {
+        if (size + 1 >= buckets.length - buckets.length / 4) {  // 75% full: double the table
             grow();
         }
-        int bucket = bucketOf(hash, buckets.length);
-        buckets[bucket] = new Entry<>(key, hash, value, buckets[bucket]);
+        int bucket = bucketOf(hash, buckets.length);  // computed after grow, capacity may differ
+        buckets[bucket] = new Entry<>(key, hash, value, buckets[bucket]);  // front of the chain
         size++;
     }
 
@@ -52,9 +52,9 @@ public class HashMap<V> {
         while (entry != null) {
             if (entry.hash == hash && entry.key.equals(key)) {
                 if (previous == null) {
-                    buckets[bucket] = entry.next;
+                    buckets[bucket] = entry.next;  // removing the first node
                 } else {
-                    previous.next = entry.next;
+                    previous.next = entry.next;  // unlink from the middle
                 }
                 size--;
                 return entry.value;
@@ -88,7 +88,7 @@ public class HashMap<V> {
     private Entry<V> find(String key, int hash) {
         Entry<V> entry = buckets[bucketOf(hash, buckets.length)];
         while (entry != null) {
-            if (entry.hash == hash && entry.key.equals(key)) {
+            if (entry.hash == hash && entry.key.equals(key)) {  // compare hashes first, then keys
                 return entry;
             }
             entry = entry.next;
@@ -97,13 +97,13 @@ public class HashMap<V> {
     }
 
     private void grow() {
-        Entry<V>[] larger = newBuckets(buckets.length * 2);
+        Entry<V>[] larger = newBuckets(buckets.length * 2);  // twice as many buckets
         for (Entry<V> bucket : buckets) {
             Entry<V> entry = bucket;
             while (entry != null) {
-                Entry<V> next = entry.next;
-                int index = bucketOf(entry.hash, larger.length);
-                entry.next = larger[index];
+                Entry<V> next = entry.next;  // save next before relinking
+                int index = bucketOf(entry.hash, larger.length);  // the stored hash is reused
+                entry.next = larger[index];  // move the node to its new bucket
                 larger[index] = entry;
                 entry = next;
             }
@@ -116,11 +116,11 @@ public class HashMap<V> {
             throw new VcsException("Map key cannot be null");
         }
         int hash = key.hashCode();
-        return hash ^ (hash >>> 16);
+        return hash ^ (hash >>> 16);  // mix high bits into low bits
     }
 
     private static int bucketOf(int hash, int capacity) {
-        return hash & (capacity - 1);
+        return hash & (capacity - 1);  // same as hash % capacity (power of two)
     }
 
     @SuppressWarnings("unchecked")

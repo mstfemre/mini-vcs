@@ -2,25 +2,25 @@
 public class Diff {
     public static int[] match(String[] a, String[] b) {
         HashMap<Integer> ids = new HashMap<>();
-        int[] aIds = intern(a, ids);
+        int[] aIds = intern(a, ids);  // each distinct line gets a number
         int[] bIds = intern(b, ids);
         int[] matches = new int[a.length];
         for (int index = 0; index < matches.length; index++) {
-            matches[index] = -1;
+            matches[index] = -1;  // -1 means the line was deleted
         }
 
         int start = 0;
         int aEnd = a.length;
         int bEnd = b.length;
-        while (start < aEnd && start < bEnd && aIds[start] == bIds[start]) {
+        while (start < aEnd && start < bEnd && aIds[start] == bIds[start]) {  // same start
             matches[start] = start;
             start++;
         }
-        while (aEnd > start && bEnd > start && aIds[aEnd - 1] == bIds[bEnd - 1]) {
+        while (aEnd > start && bEnd > start && aIds[aEnd - 1] == bIds[bEnd - 1]) {  // same end
             matches[--aEnd] = --bEnd;
         }
         if (aEnd > start && bEnd > start) {
-            matchRemaining(aIds, bIds, start, aEnd, bEnd, ids.size(), matches);
+            matchRemaining(aIds, bIds, start, aEnd, bEnd, ids.size(), matches);  // Myers for rest
         }
         return matches;
     }
@@ -36,15 +36,15 @@ public class Diff {
                 continue;
             }
             while (oldIndex < index) {
-                result.add(new DiffLine('-', oldIndex + 1, 0, a[oldIndex]));
+                result.add(new DiffLine('-', oldIndex + 1, 0, a[oldIndex]));  // deleted line
                 oldIndex++;
             }
             while (newIndex < nextNew) {
-                result.add(new DiffLine('+', 0, newIndex + 1, b[newIndex]));
+                result.add(new DiffLine('+', 0, newIndex + 1, b[newIndex]));  // inserted line
                 newIndex++;
             }
             if (index < a.length) {
-                result.add(new DiffLine(' ', index + 1, nextNew + 1, a[index]));
+                result.add(new DiffLine(' ', index + 1, nextNew + 1, a[index]));  // unchanged line
                 oldIndex++;
                 newIndex++;
             }
@@ -93,7 +93,7 @@ public class Diff {
             ids = new int[end - start];
             positions = new int[end - start];
             for (int index = start; index < end; index++) {
-                if (sides[lines[index]] == 3) {
+                if (sides[lines[index]] == 3) {  // keep IDs found on both sides
                     ids[size] = lines[index];
                     positions[size++] = index;
                 }
@@ -131,11 +131,11 @@ public class Diff {
             if (aStart == aEnd || bStart == bEnd) {
                 return;
             }
-            findMiddle(aStart, aEnd, bStart, bEnd);
+            findMiddle(aStart, aEnd, bStart, bEnd);  // point where both searches meet
             int middleA = splitA;
             int middleB = splitB;
-            match(aStart, middleA, bStart, middleB);
-            match(middleA, aEnd, middleB, bEnd);
+            match(aStart, middleA, bStart, middleB);  // solve the first half
+            match(middleA, aEnd, middleB, bEnd);  // solve the second half
         }
 
         private void saveMatch(int aIndex, int bIndex) {
@@ -145,9 +145,9 @@ public class Diff {
         // Split at the forward end of the middle snake where the shortest paths meet.
         private void findMiddle(int aStart, int aEnd, int bStart, int bEnd) {
             int limit = (aEnd - aStart + bEnd - bStart + 1) / 2;
-            for (int distance = 0; distance <= limit; distance++) {
-                if (advance(aStart, aEnd, bStart, bEnd, distance, false)
-                        || advance(aStart, aEnd, bStart, bEnd, distance, true)) {
+            for (int distance = 0; distance <= limit; distance++) {  // try 0, 1, 2, ... edits
+                if (advance(aStart, aEnd, bStart, bEnd, distance, false)  // from the start
+                        || advance(aStart, aEnd, bStart, bEnd, distance, true)) {  // from the end
                     return;
                 }
             }
@@ -177,13 +177,13 @@ public class Diff {
                 if (distance > 0 && diagonal - 1 >= previousMin) {
                     int previousX = frontier[index - 1];
                     if (previousX >= 0 && previousX < aLength) {
-                        x = previousX + 1;
+                        x = previousX + 1;  // move right: delete a line
                     }
                 }
                 if (distance > 0 && diagonal + 1 <= previousMax) {
                     int previousX = frontier[index + 1];
                     if (previousX > x && previousX - (diagonal + 1) < bLength) {
-                        x = previousX;
+                        x = previousX;  // move down: insert a line
                     }
                 }
                 if (x < 0) {
@@ -197,15 +197,15 @@ public class Diff {
                     if (a.ids[aIndex] != b.ids[bIndex]) {
                         break;
                     }
-                    x++;
+                    x++;  // diagonal: equal line, no cost
                     y++;
                 }
-                frontier[index] = x;
+                frontier[index] = x;  // farthest point on this diagonal
 
                 int otherDiagonal = delta - diagonal;
                 if (canMeet && otherDiagonal >= oppositeMin && otherDiagonal <= oppositeMax) {
                     int otherX = opposite[center + otherDiagonal];
-                    if (otherX >= 0 && x >= aLength - otherX) {
+                    if (otherX >= 0 && x >= aLength - otherX) {  // the two paths meet
                         splitA = aStart + (reverse ? otherX : x);
                         splitB = bStart + (reverse ? otherX - otherDiagonal : y);
                         return true;

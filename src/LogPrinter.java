@@ -44,9 +44,9 @@ final class LogPrinter {
         GraphPrinter graph = options.graph ? new GraphPrinter(out) : null;
         int printed = 0;
         while (!pending.isEmpty() && printed < options.limit) {
-            Commit commit = pending.poll();
-            for (Commit parent : commit.parents) enqueue(parent);
-            boolean show = matches(commit);
+            Commit commit = pending.poll();  // children come before parents
+            for (Commit parent : commit.parents) enqueue(parent);  // parents wait in the heap
+            boolean show = matches(commit);  // author, date and file filters
             if (graph != null) graph.print(commit, show ? display(commit) : null);
             else if (show) for (String line : display(commit)) out.println(line);
             if (show) printed++;
@@ -59,7 +59,7 @@ final class LogPrinter {
     }
 
     private void enqueue(Commit commit) {
-        if (seen.containsKey(commit.id)) return;
+        if (seen.containsKey(commit.id)) return;  // do not visit a commit twice
         seen.put(commit.id, true);
         pending.add(commit);
     }

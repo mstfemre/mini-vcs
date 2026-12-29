@@ -47,7 +47,7 @@ public final class Trees {
 
     private static byte[] serialize(HashMap<TreeEntry> entries) {
         String[] names = entries.keys();
-        Sorter.sort(names);
+        Sorter.sort(names);  // fixed order, so equal folders get equal IDs
         StringBuilder text = new StringBuilder();
         for (String name : names) {
             TreeEntry entry = entries.get(name);
@@ -79,7 +79,7 @@ public final class Trees {
         while (low <= high) {
             int middle = low + (high - low) / 2;
             TreeEntry entry = entries[middle];
-            int order = entry.name.compareTo(name);
+            int order = entry.name.compareTo(name);  // binary search in the sorted entries
             if (order == 0) return entry;
             if (order < 0) low = middle + 1;
             else high = middle - 1;
@@ -98,7 +98,7 @@ public final class Trees {
             Edit edit = root;
             for (String name : pathParts(change.path)) {
                 Edit child = edit.children.get(name);
-                if (child == null) {
+                if (child == null) {  // one node for each folder on the path
                     child = new Edit();
                     edit.children.put(name, child);
                 }
@@ -107,25 +107,25 @@ public final class Trees {
             edit.fileChanged = true;
             edit.blobId = change.newId;
         }
-        String id = rewrite(store, rootId, root, "");
+        String id = rewrite(store, rootId, root, "");  // rewrite only the changed folders
         return id == null ? store.put("tree", new byte[0]) : id;
     }
 
     private static String rewrite(ObjectStore store, String id, Edit edits, String prefix) {
-        if (edits.children.size() == 0) return id;
+        if (edits.children.size() == 0) return id;  // nothing changed below: keep the old ID
         HashMap<TreeEntry> entries = new HashMap<>();
         for (TreeEntry entry : read(store, id)) entries.put(entry.name, entry);
         boolean changed = false;
-        for (String name : edits.children.keys()) {
+        for (String name : edits.children.keys()) {  // visit only the edited names
             TreeEntry before = entries.get(name);
             TreeEntry after = rewriteEntry(store, before, edits.children.get(name), name, prefix);
             if (before != after) {
                 changed = true;
-                if (after == null) entries.remove(name);
+                if (after == null) entries.remove(name);  // the file was deleted
                 else entries.put(name, after);
             }
         }
-        if (!changed) return id;
+        if (!changed) return id;  // same content: reuse the old tree
         return entries.size() == 0 ? null : store.put("tree", serialize(entries));
     }
 
@@ -134,7 +134,7 @@ public final class Trees {
         String oldTree = before != null && before.isTree() ? before.id : null;
         String oldBlob = before != null && !before.isTree() ? before.id : null;
         String blob = edit.fileChanged ? edit.blobId : oldBlob;
-        String tree = rewrite(store, oldTree, edit, prefix + name + "/");
+        String tree = rewrite(store, oldTree, edit, prefix + name + "/");  // go into subfolder
         if (blob != null && tree != null) throw new VcsException("file/directory collision at " + prefix + name);
         if (tree != null) return tree.equals(oldTree) ? before : new TreeEntry("tree", tree, name);
         if (blob != null) return blob.equals(oldBlob) ? before : new TreeEntry("blob", blob, name);

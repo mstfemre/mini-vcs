@@ -18,18 +18,18 @@ public final class Operation {
     }
 
     void update(StateFile state, boolean forward) {
-        state.head = forward ? newHead : oldHead;
+        state.head = forward ? newHead : oldHead;  // new value for redo, old for undo
         for (int i = 0; i < branches.size(); i++) {
             BranchChange change = branches.get(i);
             String id = forward ? change.newId : change.oldId;
-            if (id == null) state.branches.remove(change.name);
-            else state.branches.put(change.name, id);
+            if (id == null) state.branches.remove(change.name);  // the branch did not exist
+            else state.branches.put(change.name, id);  // point the branch to this commit
         }
         for (int i = 0; i < entries.size(); i++) {
             IndexChange change = entries.get(i);
             IndexEntry entry = forward ? change.after : change.before;
-            if (entry == null) state.index.remove(change.path);
-            else state.index.put(entry.copy());
+            if (entry == null) state.index.remove(change.path);  // the file had no record
+            else state.index.put(entry.copy());  // restore the file record
         }
     }
 
@@ -38,7 +38,7 @@ public final class Operation {
         DynamicArray<FileChange> reversed = new DynamicArray<>();
         for (int i = 0; i < files.size(); i++) {
             FileChange change = files.get(i);
-            reversed.add(new FileChange(change.path, change.newId, change.oldId));
+            reversed.add(new FileChange(change.path, change.newId, change.oldId));  // swap for undo
         }
         return reversed;
     }

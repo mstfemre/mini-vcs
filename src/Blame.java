@@ -33,9 +33,9 @@ final class Blame {
     private void trace(Commit start) {
         if (origins.length == 0) return;
         LineList first = queue(start);
-        for (int i = 0; i < origins.length; i++) first.add(new Line(i));
+        for (int i = 0; i < origins.length; i++) first.add(new Line(i));  // start with every line
         while (!pending.isEmpty()) {
-            Commit commit = pending.poll();
+            Commit commit = pending.poll();  // children come before parents
             pass(commit, waiting.remove(commit.id));
         }
     }
@@ -46,7 +46,7 @@ final class Blame {
         String[] parentIds = new String[commit.parents.length];
         for (int i = 0; i < parentIds.length; i++) {
             parentIds[i] = FileVersions.blob(store, commit.parents[i], path);
-            if (blob.equals(parentIds[i])) {
+            if (blob.equals(parentIds[i])) {  // file is the same in this parent
                 queue(commit.parents[i]).append(lines);
                 return;
             }
@@ -54,7 +54,7 @@ final class Blame {
         int[][] matches = new int[parentIds.length][];
         if (parentIds.length > 0) {
             String[] current = FileVersions.lines(store, blob);
-            for (int i = 0; i < parentIds.length; i++) {
+            for (int i = 0; i < parentIds.length; i++) {  // match lines with each parent
                 if (parentIds[i] != null) matches[i] = Diff.match(current, FileVersions.lines(store, parentIds[i]));
             }
         }
@@ -67,12 +67,12 @@ final class Blame {
 
     private void passLine(Commit commit, int[][] matches, Line line) {
         for (int i = 0; i < matches.length; i++) {
-            if (matches[i] == null || matches[i][line.position] < 0) continue;
+            if (matches[i] == null || matches[i][line.position] < 0) continue;  // not in parent
             line.position = matches[i][line.position];
-            queue(commit.parents[i]).add(line);
+            queue(commit.parents[i]).add(line);  // the line is older: pass it back
             return;
         }
-        origins[line.original] = commit;
+        origins[line.original] = commit;  // no parent has it: added here
     }
 
     private LineList queue(Commit commit) {
